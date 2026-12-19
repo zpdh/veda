@@ -88,10 +88,10 @@ No database, Redis or secrets are required. External dependencies are
   `VITE_API_URL` (plus `CORS_ORIGINS` on the backend) or an `/api/*` rewrite;
   the nginx image proxies `/api/` to the compose `backend` service.
 - **Backend:** Docker image from `veda-backend/`, single instance with a
-  persistent volume for `data/` (`veda-backend/render.yaml` wires a Render web
-  service with a 1 GB disk and in-process refresh every 6 hours). Alternatively
-  run an external cron for `python -m app.jobs.ingest` writing to the same
-  snapshot volume.
+  volume or ephemeral disk (`veda-backend/render.yaml` wires a Render free-tier
+  web service with in-process refresh every 6 hours; the snapshot rebuilds on
+  boot when the filesystem is empty). Alternatively run an external cron for
+  `python -m app.jobs.ingest` writing to the same snapshot volume.
 
 ## License
 
