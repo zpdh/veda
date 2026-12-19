@@ -12,7 +12,6 @@ player index across all objectives, and top-10 badges.
 
 ```
 veda/
-├── specs/redesign.md       # architecture & contracts (source of truth)
 ├── docs/features/          # BDD feature contracts
 ├── veda-backend/           # FastAPI BFF over the Monumenta API (submodule)
 ├── veda-frontend/          # React + Vite web app (submodule)
@@ -64,7 +63,7 @@ Env (`.env.example`): `MONUMENTA_API_URL`, `PLAYER_HEAD_BASE_URL`,
 Endpoints (`/api/v1`): `/leaderboards`, `/leaderboards/weight`,
 `/leaderboards/{objective}?page=&limit=`, `/players?q=&limit=`,
 `/players/{player}`, `/players/{player}/head`, `/players/{player}/achievements`,
-`/meta`, `/healthz`. See `specs/redesign.md` for contracts and error codes.
+`/meta`, `/healthz`.
 
 ### Frontend
 
