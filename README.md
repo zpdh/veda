@@ -56,14 +56,15 @@ python -m app.jobs.ingest      # build/refresh data/snapshots
 
 Checks: `ruff check app tests`, `basedpyright app tests`, `pytest -q`.
 
-Env (`.env.example`): `MONUMENTA_API_URL`, `CORS_ORIGINS`, `SNAPSHOT_DIR`,
-`SNAPSHOT_REFRESH_SECONDS`, `SNAPSHOT_KEEP`, `LEADERBOARD_CONFIG_PATH`,
-`LOG_LEVEL`. No secrets required.
+Env (`.env.example`): `MONUMENTA_API_URL`, `PLAYER_HEAD_BASE_URL`,
+`PLAYER_HEAD_CACHE_DIR`, `PLAYER_HEAD_CACHE_MAX_FILES`, `CORS_ORIGINS`,
+`SNAPSHOT_DIR`, `SNAPSHOT_REFRESH_SECONDS`, `SNAPSHOT_KEEP`,
+`LEADERBOARD_CONFIG_PATH`, `LOG_LEVEL`. No secrets required.
 
 Endpoints (`/api/v1`): `/leaderboards`, `/leaderboards/weight`,
 `/leaderboards/{objective}?page=&limit=`, `/players?q=&limit=`,
-`/players/{player}`, `/players/{player}/achievements`, `/meta`, `/healthz`.
-See `specs/redesign.md` for contracts and error codes.
+`/players/{player}`, `/players/{player}/head`, `/players/{player}/achievements`,
+`/meta`, `/healthz`. See `specs/redesign.md` for contracts and error codes.
 
 ### Frontend
 
@@ -80,10 +81,18 @@ npm run test:e2e       # Playwright smoke tests
 
 ## Deployment
 
-- **Frontend:** Vercel (or the bundled nginx Docker image).
-- **Backend:** Docker image from `veda-backend/`, with a cron job running
-  `python -m app.jobs.ingest` (or set `SNAPSHOT_REFRESH_SECONDS` for in-process
-  refresh). Snapshot volume persists `data/snapshots`.
+No database, Redis or secrets are required. External dependencies are
+`api.playmonumenta.com` (data) and `minotar.net` (player head renders).
+
+- **Frontend:** Vercel static build (`veda-frontend/vercel.json`) or the bundled
+  nginx Docker image. Vercel should reach the backend either through
+  `VITE_API_URL` (plus `CORS_ORIGINS` on the backend) or an `/api/*` rewrite;
+  the nginx image proxies `/api/` to the compose `backend` service.
+- **Backend:** Docker image from `veda-backend/`, single instance with a
+  persistent volume for `data/` (`veda-backend/render.yaml` wires a Render web
+  service with a 1 GB disk and in-process refresh every 6 hours). Alternatively
+  run an external cron for `python -m app.jobs.ingest` writing to the same
+  snapshot volume.
 
 ## License
 
